@@ -132,8 +132,14 @@ dialog::backdrop{background:#1c0a16b0}dialog h3{font:400 28px/1.1 "Yatra One",se
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 18px;display:flex;gap:10px;align-items:center;z-index:30;width:max-content;max-width:calc(100vw - 24px)}
 #toast button{text-decoration:underline}
 footer{background:var(--band);color:#fff}footer p{max-width:75ch;font-size:15px}
-@media(max-width:620px){.hero{height:340px}.next li:nth-child(n+4){display:none}.chip{font-size:15.5px;padding:4px 11px}}
+@media(max-width:620px){.hero:not(.full){height:340px}.next li:nth-child(n+4){display:none}.chip{font-size:15.5px;padding:4px 11px}}
 @media(prefers-reduced-motion:no-preference){.bar i,.cols i{transition:width .3s}html{scroll-behavior:smooth}}
+/* first page: the whole year in one picture */
+:root{--y1:light-dark(#ffb1bf,#2a1240);--y12:light-dark(#ffcfca,#381a48);--y2:light-dark(#fbe3dc,#3f2654);--y23:light-dark(#e6e8ea,#343660);--y3:light-dark(#d6eaf0,#2b4168);--y34:light-dark(#f0e2cf,#47405c);--y4:light-dark(#ffd0a0,#5e3548);--y45:light-dark(#e09a9d,#412446);--y46:light-dark(#8a5a8c,#261439);--y5:light-dark(#3a2a66,#110a28);
+--tw:light-dark(#7d92b3,#dfe6ee);--l1:light-dark(#fff6f7,#4a3166);--l2:light-dark(#bfe0a0,#22503a);--l3:light-dark(#a5dbe8,#1d4a66);--l4:light-dark(#ffc37c,#6d3519);--l5:light-dark(#4a3a7d,#221845)}
+.hero.full{height:clamp(440px,48vw,640px)}.hero button{display:none}.hero.full button{display:inline-block;margin-top:10px;background:var(--gold);color:#2b0d1c}
+.hero.full #sync{color:#fff}.hero text{font-size:16px;font-weight:800}.hero .w{font-size:15px;font-weight:600}
+@media(max-width:699px){.hero.full{height:730px}.hero.full #sync{color:var(--ink)}}
 #sync{position:absolute;right:max(5vw,16px);top:14px;z-index:1;font-size:14.5px;font-weight:600}
 nav svg{width:24px;height:24px;display:none;vertical-align:middle}
 .mf{grid-template-columns:2fr 1fr 1fr 1fr auto;align-items:end;margin-top:14px}
@@ -152,7 +158,7 @@ input,select{height:46px}.seg button{white-space:nowrap}
 </style>
 </head>
 <body>
-<header class="hero"><div><h1>Our 2027</h1><p id="hn"></p><p id="km"></p></div><p id="sync" role="status"></p><svg id="scene" role="img" aria-label="Two walkers on a trail from the Himalaya to a house by a lake"></svg></header>
+<header class="hero"><div><h1>Our 2027</h1><p id="hn"></p><p id="km"></p><button data-a="log">Log today</button></div><p id="sync" role="status"></p><svg id="scene" role="img" aria-label="Two walkers on a trail from the Himalaya to a house by a lake"></svg></header>
 <nav id="nav" hidden><div class="in"><a href="#today">Today</a><a href="#goals">Goals</a><a href="#year">Year</a><a href="#money">Money</a><a href="#work">Work</a><a href="#progress">Progress</a><button data-a="settings" aria-label="Settings"><span>Settings</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div></nav>
 <div id="msg" role="status">Loading your board…</div>
 
@@ -312,19 +318,68 @@ const hrs=v=>r2(v).toLocaleString('en-CA');
 const span=(a,b)=>{const x=D(a),y=D(b);return`${x.getDate()} ${MN[x.getMonth()].slice(0,3)}${a.slice(0,4)===b.slice(0,4)?'':' '+a.slice(0,4)} to ${y.getDate()} ${MN[y.getMonth()].slice(0,3)} ${b.slice(0,4)}`};
 const wsum=w=>{const l=wlog(w),R=rule(),T=R.year*R.years,done=l.filter(x=>!x.plan).reduce((a,x)=>a+x.c,0);return{l,R,T,done,left:Math.max(0,T-done)}};
 
+/* ---------- the whole year in one picture ---------- */
+const LEAF='M50 2l8 16 10-5-4 23 12-12 3 7 13-2-5 13 7 5-22 18 2 8-22-3v26h-4V70l-22 3 2-8L6 47l7-5-5-13 13 2 3-7 12 12-4-23 10 5z';
+const at=(x,y,s,g)=>`<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`,leaf=(x,y,s,c,a=0)=>`<path transform="translate(${x} ${y}) rotate(${a}) scale(${s}) translate(-50 -48)" d="${LEAF}" fill="${c}"/>`;
+const swag=(a,b,y,d,n,r=3.6)=>[...Array(n+1)].map((_,i)=>{const t=i/n;return`<circle cx="${a+(b-a)*t}" cy="${y+d*4*t*(1-t)}" r="${r}" fill="${i%2?'#ffbf2e':'#ff7a1f'}"/>`}).join('');
+const blob=l=>l.map(([x,y,r,c])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+const fig=(x,y,s,c,o={})=>{const hr=o.hair||'#2a1118';return at(x,y,s,(o.dress?`<path d="M-8-42a8 9 0 0 1 16 0l1 17h-18z" fill="${hr}"/><path d="M-6-35h12l7 35h-26z" fill="${c}"/>${o.sash?`<path d="M-6-35h7l9 35H2z" fill="${o.sash}"/>`:''}`:`<path d="M-6-17H6V0H1v-12h-2V0h-5z" fill="${o.leg||'#1b2a3a'}"/><rect x="-7.500" y="-35" width="15" height="${o.long?25:20}" rx="4" fill="${c}"/>`)+`<path d="M-7-32l-4 13M7-32l${o.wave?'8-13':'4 13'}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cy="-42" r="6.800" fill="#c98b64"/>`+(o.hat?`<path d="M-7.500-43l2-9 12 2 1 8z" fill="${o.hat}"/>`:`<path d="M-7.200-41a7.200 8 0 0 1 14.400 0c-3-5-10-6-14.400 0z" fill="${hr}"/>`))};
+const runr=(x,y,s,c,w)=>at(x,y,s,`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0-18L9-11 5 0M-2-18L-8-9-19-9" stroke="${w?'#5a1230':'#1b2a3a'}" stroke-width="5"/><path d="M4-31L11-23 19-28M-3-31L-12-27-11-18" stroke="${c}" stroke-width="4"/></g><path d="M-5-35l11 1-3 18h-9z" fill="${c}"/><circle cx="5" cy="-42" r="6.800" fill="#c98b64"/>${w?'<path d="M-1-44c1-8 13-9 13-1-5-3-8-2-9 2l-11 6c-4 0-4-6 7-7z" fill="#2a1118"/>':'<path d="M-2-42c-1-10 14-10 14-2-4-3-10-3-14 2z" fill="#2a1118"/>'}`);
+const YEAR=[
+()=>`<path d="M-80 0H80L70-11H-70z" fill="#e9b64f"/><path d="M-43-11v-70h86v70z" fill="#f0a07c"/><path d="M-43-11v-80h5v80zM38-11v-80h5v80z" fill="#7a0f38"/><path d="M-78-90Q-36-99 0-134 36-99 78-90L69-78H-69z" fill="#cf1f5f"/><path d="M0-134Q36-99 78-90L69-78H0z" fill="#9b1149"/><path d="M-69-79H69v5H-69z" fill="#ffbf2e"/><path d="M0-150l5 11-5 7-5-7z" fill="#ffbf2e"/><path d="M-66-4v-70h8v70zM58-4v-70h8v70z" fill="#cf1f5f"/>${swag(-62,0,-70,14,10)}${swag(0,62,-70,14,10)}${[-62,62].map(x=>[0,1,2,3,4,5].map(i=>`<circle cx="${x}" cy="${-62+i*10}" r="3.600" fill="${i%2?'#ffbf2e':'#ff7a1f'}"/>`).join('')).join('')}
+  ${fig(-20,-8,1.02,'#d3122e',{dress:1,sash:'#ffbf2e'})}${fig(20,-8,1.06,'#fff1dc',{long:1,leg:'#fff1dc',hat:'#d6336c'})}<path d="M-10-3h20l-4 8H-6z" fill="#7a3b16"/><path d="M0-24c9 9 8 19 0 21-8-2-9-12 0-21z" fill="#ff7a1f"/><path d="M0-14c4 5 4 9 0 10-4-1-4-5 0-10z" fill="#ffe27a"/>${blob([[-48,3,2.5,'#ff5d93'],[-34,6,2,'#ffbf2e'],[36,5,2.5,'#ff5d93'],[52,3,2,'#ffbf2e']])}`,
+()=>`<path d="M-55 0c4-20 2-34-8-50l5-3 9 18 10-20 5 3c-10 20-12 34-10 52z" fill="#6b3a24"/>${blob([[-72,-66,17,'#ff5d93'],[-52,-86,21,'#ff8fb5'],[-30,-68,18,'#ff5d93'],[-54,-62,15,'#ffc2d6'],[-38,-90,11,'#ffc2d6'],[-76,-84,10,'#ffc2d6'],[-20,-30,2.5,'#ff8fb5'],[-84,-28,2.5,'#ff8fb5'],[-8,-62,2.5,'#ff5d93']])}
+  ${runr(2,0,1.12,'var(--u)',1)}${runr(38,0,1.16,'var(--g)',0)}<g transform="translate(-34 -1)"><path d="M-9-8H9v4H-9z" fill="#454b57"/><path d="M-15-13h6v14h-6zM9-13h6v14H9z" fill="#2c313b"/></g><ellipse cx="72" cy="-3" rx="19" ry="6" fill="#cfd6da"/><ellipse cx="72" cy="-5" rx="17" ry="5" fill="#fff"/><path d="M58-7c1-6 12-7 15-2 5-4 13-1 12 3-4 4-26 4-27-1z" fill="#fffaf0"/><circle cx="66" cy="-9" r="3.600" fill="#ffb000"/><circle cx="78" cy="-8" r="3.600" fill="#ffb000"/>`,
+()=>`<g fill="#3f5f8f"><path d="M-84 0v-58h24V0zM-34 0v-86h26V0zM32 0v-72h24V0z"/><path d="M-8 0v-54h22V0zM56 0v-48h26V0z" fill="#2f4a76"/></g><path d="M-52 0l4-92h4l4 92z" fill="var(--tw)"/><path d="M-55-88h18l-3 9h-12z" fill="var(--tw)"/><path d="M-47-124h2v36h-2z" fill="var(--tw)"/><g fill="#ffe08a">${[[-79,-50],[-69,-50],[-79,-38],[-69,-26],[-29,-78],[-17,-78],[-29,-64],[-17,-50],[-29,-50],[37,-64],[47,-64],[37,-50],[47,-38],[62,-40],[72,-40],[72,-28],[-3,-46],[6,-46]].map(([x,y])=>`<path d="M${x} ${y}h5v6h-5z"/>`).join('')}</g>
+  <path d="M-32-27h64v5h-64z" fill="#8a4b26"/><path d="M-28-22h5V2h-5zM23-22h5V2h-5z" fill="#6b3a24"/><rect x="-25" y="-64" width="50" height="33" rx="3" fill="#10263b"/><rect x="-22" y="-61" width="44" height="27" fill="#1f6fa8"/><path d="M-4-31h8v4h-8z" fill="#10263b"/><path d="M-16-55l7 6-7 6" fill="none" stroke="#ffbf2e" stroke-width="3.500"/><path d="M-5-43H8M0-55h16" stroke="#fff" stroke-width="3"/>
+  ${fig(-50,4,1.16,'var(--g)',{wave:1})}${fig(52,4,1.12,'var(--u)',{dress:1})}<path d="M46-35l6 15 6-15" fill="none" stroke="#ffbf2e" stroke-width="2"/><rect x="47" y="-21" width="10" height="12" rx="1.500" fill="#fff"/>`,
+()=>`<path d="M-56 0c3-24 1-40-10-58l6-3 10 20 10-26 6 3c-8 24-12 42-9 64z" fill="#5b3324"/>${blob([[-78,-70,20,'#e2394a'],[-54,-94,25,'#ff7a3c'],[-28,-74,21,'#e2394a'],[-54,-66,18,'#ffa63d'],[-32,-98,13,'#ffa63d'],[-80,-92,12,'#ff7a3c']])}${leaf(-84,-22,.1,'#e2394a',30)}${leaf(-20,-40,.1,'#ff7a3c',-25)}${leaf(-66,2,.12,'#e2394a',70)}${leaf(82,0,.12,'#ff7a3c',-40)}
+  <path d="M34 2v-122h5V2z" fill="#e9e3e6"/><circle cx="36.500" cy="-122" r="4" fill="#ffbf2e"/><path d="M39-117q12-6 24 0t24 0v36q-12 6-24 0t-24 0z" fill="#fff"/><path d="M39-117q6-3 12-3v36q-6 0-12 3zM75-115q6 1 12-2v36q-6 3-12 2z" fill="#d8172f"/>${leaf(63,-99,.23,'#d8172f')}
+  ${fig(-6,2,1.18,'var(--u)',{dress:1})}${fig(20,2,1.22,'var(--g)',{wave:1})}<path d="M2-26l13-3 2 9-13 3z" fill="#fff"/><path d="M5-22l8-2M6-19l5-1" stroke="#d8172f" stroke-width="1.500"/>`,
+()=>`<g transform="scale(1.3)"><path d="M34-88h10v24H34z" fill="#7a3b2c"/><path d="M58-80c-9-9-1-17 0-9 1-8 9 0 0 9z" fill="#ff5d93"/><path d="M-46-6v-52h92v52z" fill="#ffe0b8"/><path d="M0-6v-52h46v52z" fill="#efbd87"/><path d="M-58-54L0-98l58 44z" fill="#b8323b"/><path d="M-58-54L0-98l58 44-7 1L0-88l-51 35z" fill="#fff"/><path d="M-34-44h18v18h-18zM16-44h18v18H16z" fill="#ffd34d"/><path d="M-25-44v18M-34-35h18M25-44v18M16-35h18" stroke="#8a4b26" stroke-width="2"/><path d="M-8-6v-32H8v32z" fill="#7a0f38"/>${[...Array(9)].map((_,i)=>`<circle cx="${-46+i*11.5}" cy="${-52+(i%2)*3}" r="2.600" fill="${['#ffbf2e','#ff5d93','#6fd3ff'][i%3]}"/>`).join('')}</g>
+  ${fig(-72,4,.92,'#6a4ba3',{hair:'#cfc6c9'})}${fig(-52,4,.88,'#e07a1f',{dress:1,hair:'#b9aeb2',sash:'#ffe08a'})}${fig(-15,6,.98,'var(--u)',{dress:1})}${fig(8,6,1.02,'var(--g)',{wave:1})}${fig(50,4,.88,'#2e9e62',{dress:1,hair:'#b9aeb2',sash:'#ffe08a'})}${fig(71,4,.92,'#8a4b26',{hair:'#cfc6c9',hat:'#d6336c'})}`];
+const burst=(x,y,r,c)=>`<g stroke="${c}" stroke-width="${Math.max(1.6,r*.09)}" stroke-linecap="round">${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6,q=i%2?.75:1;return`<path d="M${(x+Math.cos(a)*r*.35).toFixed(1)} ${(y+Math.sin(a)*r*.35).toFixed(1)}L${(x+Math.cos(a)*r*q).toFixed(1)} ${(y+Math.sin(a)*r*q).toFixed(1)}"/>`}).join('')}</g>`;
+const rnd=i=>{const v=Math.sin(i*12.9898)*43758.5453;return v-Math.floor(v)};
+const stars=(x,y,w,h,n)=>[...Array(n)].map((_,i)=>`<circle cx="${(x+w*rnd(i+1)).toFixed(1)}" cy="${(y+h*rnd(i+41)).toFixed(1)}" r="${i%3?1.2:1.9}" fill="#fff" opacity=".9"/>`).join('');
+const mount=(x,b,w,t)=>`<path d="M${x-w} ${b}L${x} ${t}L${x+w} ${b}z" fill="var(--rock)"/><path d="M${x} ${t}L${x+w} ${b}H${x+w*.2}z" fill="var(--far)" opacity=".55"/><path d="M${x} ${t}l${-w*.4} ${(b-t)*.4} ${w*.17} ${-(b-t)*.07} ${w*.13} ${(b-t)*.12} ${w*.13} ${-(b-t)*.13} ${w*.13} ${(b-t)*.12} ${w*.2} ${-(b-t)*.04}z" fill="var(--snow)"/>`;
+const words=()=>{const v=M.config.board?.vision||GOALS.slice(0,5).map(g=>['',g[1]]),w=wedding();return[0,1,2,3,4].map(i=>[i===0&&w?D(w).getDate()+' '+MN[D(w).getMonth()]:v[i]?.[0]||'',v[i]?.[1]||''])};
+const wrap=(t,n)=>String(t).split(' ').reduce((a,x)=>{const l=a[a.length-1];if((l+' '+x).trim().length<=n)a[a.length-1]=(l+' '+x).trim();else a.push(x);return a},['']);
+const label=(x,y,[a,b],n,c,m)=>`<g fill="${c}" text-anchor="${m}"><text class="w" x="${x}" y="${y}">${esc(a)}</text>${wrap(b,n).map((l,i)=>`<text x="${x}" y="${y+20+i*19}">${esc(l)}</text>`).join('')}</g>`;
+const grad=(id,k,v)=>`<linearGradient id="${id}" ${v?'x2="0" y2="1"':''}>${k.map((c,i)=>`<stop offset="${i/(k.length-1)}" stop-color="var(--${c})"/>`).join('')}</linearGradient>`;
+const wide=(W,H)=>{const k=Math.max(.6,Math.min(1.5,W/1200)),fg=H-80,g=fg-44*k,X=[.13,.315,.51,.705,.895].map(x=>x*W),w=words(),n=v=>v.toFixed(1);
+  const roll=(y,a)=>`M0 ${n(y)}C${n(W*.12)} ${n(y-a)} ${n(W*.2)} ${n(y+a)} ${n(W*.33)} ${n(y)}S${n(W*.52)} ${n(y-a)} ${n(W*.66)} ${n(y)}S${n(W*.88)} ${n(y-a)} ${W} ${n(y)}`;
+  return`<defs>${grad('yk',['y1','y12','y2','y23','y3','y34','y4','y45','y46','y5'])}${grad('yl',['l1','l2','l3','l4','l5'])}</defs><rect width="${W}" height="${H}" fill="url(#yk)"/>
+  <circle cx="${n(W*.52)}" cy="${n(H*.21)}" r="${n(46*k)}" fill="#ffd257"/><circle cx="${n(W*.52)}" cy="${n(H*.21)}" r="${n(60*k)}" fill="#ffd257" opacity=".3"/>${stars(W*.8,14,W*.19,H*.36,20)}${burst(W*.83,H*.24,34*k,'#ffbf2e')}${burst(W*.955,H*.33,24*k,'#ff8fb5')}${burst(W*.9,H*.13,20*k,'#8fe0ff')}
+  ${mount(W*.03,g,130*k,g-190*k)}${mount(W*.22,g,150*k,g-205*k)}${mount(W*.13,g,140*k,g-160*k)}${mount(W*.37,g,120*k,g-120*k)}
+  <path d="${roll(g-34*k,20*k)}V${H}H0z" fill="url(#yl)" opacity=".62"/><path d="${roll(g-4*k,12*k)}V${H}H0z" fill="url(#yl)"/>
+  <path d="M${n(W*.4)} ${n(g+4*k)}q${n(W*.1)} ${n(-14*k)} ${n(W*.21)} 0t${n(W*.02)} ${n(20*k)}q${n(-W*.13)} ${n(12*k)} ${n(-W*.23)} ${n(-20*k)}z" fill="var(--lake)" opacity=".55"/>
+  ${YEAR.map((f,i)=>at(n(X[i]),n(g+9*k),n(k*1.12),f())).join('')}
+  <path d="${roll(fg-4,7*k)}V${H}H0z" fill="var(--near)"/><path id="tr" d="${roll(fg-12*k,7*k)}" fill="none" stroke="var(--path)" stroke-width="${n(9*k)}"/>
+  ${w.map((t,i)=>label(n(X[i]),fg+27,t,Math.floor(W*.185/9),'#fff','middle')).join('')}`};
+const tall=(W,H)=>{const y0=202,s=(H-y0)/5,w=words(),Y=i=>y0+s*i,n=v=>v.toFixed(1),q=[-1,1,-1,1,-1],b=['l1','l2','l3','l4','l5'];
+  /* the trail comes down the mountain in switchbacks, turning at each edge */
+  const y=i=>n(Y(i)+s-7),tr=[0,1,2,3,4].map(i=>{const e=i===4?W*.42:i%2?26:W-26,o=i%2?-3:W+3;return`${i?'':`M-4 ${y(0)}`}Q${n(W/2)} ${n(Y(i)+s-7+(i%2?5:-5))} ${n(e)} ${y(i)}${i<4?`C${o} ${y(i)} ${o} ${y(i+1)} ${n(e)} ${y(i+1)}`:''}`}).join('');
+  return`<defs>${grad('yk',['y1','y2'],1)}</defs><rect width="${W}" height="${H}" fill="url(#yk)"/><circle cx="${n(W*.86)}" cy="78" r="24" fill="#ffd257"/>
+  ${mount(W*.9,y0+20,92,96)}${mount(W*.6,y0+20,96,120)}${mount(W*.76,y0+20,70,134)}${mount(W*.2,y0+20,90,140)}
+  ${b.map((c,i)=>`<path d="M0 ${n(Y(i)+6)}Q${n(W*.25)} ${n(Y(i)+q[i]*13)} ${n(W*.5)} ${n(Y(i)+3)}T${W} ${n(Y(i))}V${H}H0z" fill="var(--${c})"/>`).join('')}${stars(W*.52,Y(4)+9,W*.32,12,6)}${stars(8,Y(4)+16,W*.13,40,5)}${burst(W*.91,Y(4)+36,17,'#ffbf2e')}
+  <path id="tr" d="${tr}" fill="none" stroke="var(--path)" stroke-width="6"/>
+  ${YEAR.map((f,i)=>at(n(W*(i%2?.735:.275)),n(Y(i)+s-10),.76,f())).join('')}
+  ${w.map((t,i)=>label(n(W*(i%2?.05:.55)),Y(i)+36,t,15,i===4?'#fff':'var(--ink)','start')).join('')}`};
+
 /* ---------- scene ---------- */
-const scene=()=>{const e=$('scene'),W=e.clientWidth,H=e.clientHeight;if(!W)return;
+const scene=()=>{const e=$('scene'),full=ready.config&&S.view==='today';e.parentNode.classList.toggle('full',!!full);const W=e.clientWidth,H=e.clientHeight;if(!W)return;
   const p=s=>s.replace(/(-?[\d.]+),(-?[\d.]+)/g,(_,x,y)=>(x*W).toFixed(1)+','+(y*H).toFixed(1));
   const k=Math.max(.62,Math.min(1.15,W/900)),nar=W<620,py=y=>nar?.52+(y-.36)*.62:y;
   const peak=(x,y,h)=>{const X=x*W,Y=py(y)*H,B=.8*H,w=Math.max(h*W,(B-Y)*.62),q=t=>`${X+w*t},${Y+(B-Y)*Math.abs(t)}`;
     return`<path d="M${X},${Y}L${X-w},${B}H${X+w}z" fill="var(--rock)"/><path d="M${X},${Y}L${X+w},${B}H${X+w*.16}L${X+w*.05},${Y+(B-Y)*.4}z" fill="var(--far)" opacity=".55"/><path d="M${X},${Y}L${q(-.42)}L${X-w*.2},${Y+(B-Y)*.33}L${X-w*.09},${Y+(B-Y)*.47}L${X+w*.03},${Y+(B-Y)*.32}L${X+w*.16},${Y+(B-Y)*.46}L${X+w*.23},${Y+(B-Y)*.35}L${q(.38)}z" fill="var(--snow)"/>`};
   const trail=p('M.05,.93 C.16,.8 .24,.96 .37,.9 S.55,.78 .67,.86 S.82,.92 .9,.835');
-  const man=(x,y,c,u)=>`<g transform="translate(${x} ${y}) scale(${k*1.25})"><ellipse cy="1" rx="13" ry="3" fill="#0004"/><path d="M-2-16L-7 0M2-16L8-1" stroke="${u?'#5a1230':'#1b2a3a'}" stroke-width="5" stroke-linecap="round"/><path d="${u?'M-7-34h13l5 23h-21z':'M-6-35h13v20h-13z'}" fill="${c}"/><rect x="-14" y="-35" width="9" height="17" rx="4" fill="#ffbf2e"/><path d="M4-30l9 9" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="2" cy="-42" r="7" fill="#c98b64"/>${u?'<path d="M-6-41c-1-11 15-11 14-2-6-3-9-1-10 5l-4 12c-3 0-3-8 0-15z" fill="#2a1118"/>':'<path d="M-6-44l2-8 12 2 1 7z" fill="#d6336c"/><path d="M-5-46h13" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/>'}</g>`;
+  const man=(x,y,c,u,k)=>`<g transform="translate(${x} ${y}) scale(${k*1.25})"><ellipse cy="1" rx="13" ry="3" fill="#0004"/><path d="M-2-16L-7 0M2-16L8-1" stroke="${u?'#5a1230':'#1b2a3a'}" stroke-width="5" stroke-linecap="round"/><path d="${u?'M-7-34h13l5 23h-21z':'M-6-35h13v20h-13z'}" fill="${c}"/><rect x="-14" y="-35" width="9" height="17" rx="4" fill="#ffbf2e"/><path d="M4-30l9 9" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="2" cy="-42" r="7" fill="#c98b64"/>${u?'<path d="M-6-41c-1-11 15-11 14-2-6-3-9-1-10 5l-4 12c-3 0-3-8 0-15z" fill="#2a1118"/>':'<path d="M-6-44l2-8 12 2 1 7z" fill="#d6336c"/><path d="M-5-46h13" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/>'}</g>`;
   const hx=.915*W,hy=.8*H,tree=(x,y,s,a,b)=>`<g transform="translate(${x} ${y}) scale(${s*k})"><path d="M-3 0h6v-30h-6z" fill="#5b3324"/><circle cy="-46" r="24" fill="${a}"/><circle cx="-15" cy="-34" r="15" fill="${a}"/><circle cx="13" cy="-36" r="17" fill="${b}"/><circle cx="4" cy="-56" r="13" fill="${b}"/></g>`;
   const pine=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s*k})"><path d="M0-66l19 34H8l14 30h-44l14-30h-11z" fill="var(--hill)"/><path d="M0-66l19 34H8l14 30H0z" fill="var(--near)"/></g>`;
   const fl=['#2f80d0','#fff','#e2394a','#2e9e62','#ffbf2e'],fx=.02*W,fw=.3*W;
-  e.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  e.innerHTML=`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="var(--sky1)"/><stop offset=".75" stop-color="var(--sky2)"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sk)"/>
+  e.setAttribute('viewBox',`0 0 ${W} ${H}`);e.setAttribute('aria-label',full?'Our whole year in one picture. '+words().map(x=>x.join(': ')).join('. '):'Two walkers on a trail from the Himalaya to a house by a lake');
+  if(full)e.innerHTML=(W<700?tall:wide)(W,H)+'<g id="walk"></g>';
+  else e.innerHTML=`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="var(--sky1)"/><stop offset=".75" stop-color="var(--sky2)"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sk)"/>
   <circle cx="${.8*W}" cy="${(nar?.55:.3)*H}" r="${nar?34:Math.min(.13*H+14,70)}" fill="var(--sun)"/>
   ${peak(.12,.6,.12)}${peak(.86,.56,.13)}${peak(.33,.5,.14)}${peak(.72,.5,.12)}${peak(.57,.36,.17)}${peak(.51,.4,.05)}
   <path d="${p('M0,.74 C.1,.64 .2,.72 .32,.69 S.52,.74 .64,.68 S.88,.64 1,.7 L1,1 L0,1z')}" fill="var(--far)"/>
@@ -338,9 +393,9 @@ const scene=()=>{const e=$('scene'),W=e.clientWidth,H=e.clientHeight;if(!W)retur
   ${[...Array(11)].map((_,i)=>{const t=(i+.6)/11.4,a=1-t,x=a*a*fx+2*a*t*(fx+fw/2)+t*t*(fx+fw),y=(a*a*.67+2*a*t*.8+t*t*.7)*H;return`<path d="M${x-7*k},${y}h${14*k}v${15*k}h${-14*k}z" fill="${fl[i%5]}"/>`}).join('')}
   ${[[.03,.985,1],[.17,1.0,.8],[.55,.995,.9]].map(([x,y,s])=>`<g transform="translate(${x*W} ${y*H}) scale(${s*k})"><path d="M-34 6c0-40 68-40 68 0z" fill="var(--hill)"/>${[[-18,-12],[0,-24],[18,-11],[-4,-6]].map(([a,b])=>`<g fill="#ff3d77"><circle cx="${a}" cy="${b}" r="8"/><circle cx="${a+6}" cy="${b+4}" r="6" fill="#d11d58"/></g>`).join('')}</g>`).join('')}
   <g id="walk"></g>`;
-  const t=$('tr'),L=t.getTotalLength(),f=Math.min(1,kms()/1700),a=t.getPointAtLength(L*(.1+.78*f)),b=t.getPointAtLength(Math.max(0,L*(.1+.78*f)-34*k));
-  $('walk').innerHTML=man(b.x,b.y,'var(--u)',1)+man(a.x,a.y,'var(--g)',0);
-  $('km').textContent=!ready.config?'':`${Math.round(kms()*10)/10} of 1,700 km walked together, about the length of the Great Himalaya Trail`};
+  const t=$('tr'),L=t.getTotalLength(),f=Math.min(1,kms()/1700),z=full?(W<700?[.02,.97]:[.053,.85]):[.1,.78],kk=full?(W<700?.5:k*.82):k,a=t.getPointAtLength(L*(z[0]+z[1]*f)),b=t.getPointAtLength(Math.max(0,L*(z[0]+z[1]*f)-34*kk));
+  $('walk').innerHTML=man(b.x,b.y,'var(--u)',1,kk)+man(a.x,a.y,'var(--g)',0,kk);
+  $('km').textContent=!ready.config?'':`${Math.round(kms()*10)/10} of 1,700 km walked together${full?'':', about the length of the Great Himalaya Trail'}`};
 
 /* ---------- views ---------- */
 const who=(w,t)=>`<span class="${ok3(w)}"><i class="dot"></i>${t||esc(N[ok3(w)])}</span>`;
@@ -459,7 +514,7 @@ const render=()=>{const f=document.activeElement?.dataset,k=f?.a&&[f.a,f.v];cons
   V[S.view]();if(S.dlg==='d-set')vSet();
   all('details').forEach((d,i)=>{if(o[i])d.open=true});
   if(k&&!document.activeElement?.dataset?.a)all('[data-a]').find(b=>b.dataset.a===k[0]&&b.dataset.v===k[1]&&b.offsetParent)?.focus({preventScroll:true});
-  const h=kms()+'|'+innerWidth+N.g;if(h!==shown){shown=h;scene()}};
+  const h=[kms(),innerWidth,N.g,S.view==='today',!!ready.config,words(),worn.length].join();if(h!==shown){shown=h;scene()}};
 
 /* ---------- actions ---------- */
 const open=id=>{S.dlg=id;$(id).showModal()},close=()=>{if(S.dlg)$(S.dlg).close();S.dlg=null;S.edit=null};
@@ -474,6 +529,7 @@ const wsay=()=>{const x=wval(),d=isDate(x.start)&&isDate(x.end)?gap(x.start,x.en
 const save=async(name,text)=>{if(window.claude){const d=await window.claude.use?.('downloads');if(!d)return toast('Downloads are not available in this view.');try{await d.save({filename:name,data:text})}catch(e){if(e?.code!=='declined')toast('The file could not be saved here.')}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
 const A={
+  log:()=>$('dayhead').scrollIntoView({block:'start'}),
   who:v=>{S.who=v;if(!S.medit)$('mb').value=v;try{localStorage.setItem('who',v)}catch{}render()},
   day:v=>{const n=add(S.day,+v);if(n<=today()){S.day=n;render()}},
   food:v=>upDay(d=>d.food=[...(d.food||[]),{n:FOOD[v][0],g:FOOD[v][1]}]),
@@ -536,7 +592,7 @@ $('c-kg').addEventListener('input',()=>{const k=num($('c-kg').value);if(k>=30&&k
 $('q').addEventListener('input',()=>vYear());
 const tip=e=>{const t=e.target.closest?.('[data-tip]'),b=$('tip');if(!t){b.hidden=true;return}const r=t.getBoundingClientRect();b.textContent=t.dataset.tip;b.hidden=false;const h=b.offsetWidth/2+6;b.style.left=Math.max(h,Math.min(innerWidth-h,r.left+r.width/2))+'px';b.style.top=Math.max(48,r.top)+'px'};
 for(const x of['pointerover','focusin','pointerdown'])document.addEventListener(x,tip);
-const route=()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.view){S.view=h;render();const y=$('scene').clientHeight;if(scrollY>y)scrollTo({top:y,behavior:'instant'})}};
+const route=()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.view){const up=scrollY>=$('scene').clientHeight-2;S.view=h;render();const y=$('scene').clientHeight;if(up||scrollY>y)scrollTo({top:y,behavior:'instant'})}};
 addEventListener('hashchange',route);
 const ro=new ResizeObserver(()=>{scene();lines()});ro.observe($('scene'));
 let last=today();setInterval(()=>{const t=today();if(t!==last){if(S.day===last)S.day=t;last=t;render()}},30000);
