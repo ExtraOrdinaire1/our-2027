@@ -180,6 +180,11 @@ nav svg{width:24px;height:24px;display:none;vertical-align:middle}
 .flag{color:var(--u);font-weight:800}
 .leafy{display:block;width:100%;height:auto}.leafy .out1{fill:color-mix(in srgb,var(--maple) 16%,var(--card));stroke:var(--maple);stroke-width:1.6;stroke-linejoin:round}.leafy .in1{fill:var(--maple)}
 .prtop{display:grid;grid-template-columns:190px 1fr;gap:clamp(18px,3vw,40px);align-items:center}.prtop .num{font-size:clamp(40px,6vw,60px)}
+#say{display:none}.hero.full #say:not(:empty){display:block;font:400 clamp(23px,2.7vw,34px)/1.15 "Yatra One",Mukta,serif;margin-top:8px}
+@media(max-width:699px){.hero.full #say:not(:empty)~#km{display:none}}
+#vows{list-style:none;margin:clamp(18px,3vw,30px) 0 0;padding:0;display:grid;gap:clamp(16px,2vw,22px)}#vows li{display:grid;grid-template-columns:150px 1fr;gap:2px 24px;align-items:baseline}#vows span{font-weight:600;font-size:16px;color:var(--soft)}#vows p{font:400 clamp(25px,3vw,36px)/1.16 "Yatra One",Mukta,serif;text-wrap:balance}
+@media(max-width:699px){#vows li{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){#vows li{animation:vow .5s calc(var(--i)*70ms) backwards}@keyframes vow{from{opacity:0;transform:translateY(8px)}}}
 #prband{padding-bottom:0}#prband .panel{margin:0;display:grid;grid-template-columns:130px 1fr auto;gap:20px clamp(18px,3vw,36px);align-items:center}#prband ul{margin:8px 0 14px;padding:0;list-style:none}#prband li{padding:3px 0 3px 20px;position:relative;line-height:1.35}#prband li:before{content:"";position:absolute;left:0;top:10px;width:10px;height:10px;border:2px solid var(--maple);border-radius:3px}
 .papers2{display:flex;gap:16px}.papers2 button{padding:0;border-radius:6px;min-height:0;width:112px;text-align:center;font-size:14.5px;line-height:1.3}.papers2 button:first-child .sheet{transform:rotate(-2.5deg)}.papers2 button:last-child .sheet{transform:rotate(2deg)}
 .sheet{display:block;width:100%;aspect-ratio:311/513;background:#fff;color:#2b0d1c;border-radius:6px;box-shadow:0 4px 18px #0003;overflow:hidden;margin-bottom:9px}.sheet img,.sheet svg{display:block;width:100%;height:100%}.sheet p{padding:14px;font-size:14px;line-height:1.35}
@@ -217,7 +222,7 @@ input,select{height:46px}.seg button{white-space:nowrap}
 </style>
 </head>
 <body>
-<header class="hero" id="hero"><div class="hd"><h1>Our 2027</h1><p id="hn"></p><p id="km"></p><div id="acts"><button data-a="log">Log today</button><button data-a="film">Play our year</button><button data-a="wall">Wallpaper</button></div></div><p id="sync" role="status"></p><svg id="scene" role="img" aria-label="Two walkers on a trail from the Himalaya to a house by a lake"></svg><div id="spots"></div><section id="place" hidden tabindex="-1" aria-label="One place in our year"></section><div id="film" hidden><div id="fsay" aria-live="polite"></div><div class="row"><span id="fnum"></span><button class="out" data-a="fskip" data-v="-1">Back</button><button class="out" data-a="fskip" data-v="1">Next</button><button class="out" data-a="shut3">Close</button></div></div></header>
+<header class="hero" id="hero"><div class="hd"><h1>Our 2027</h1><p id="hn"></p><p id="say"></p><p id="km"></p><div id="acts"><button data-a="log">Log today</button><button data-a="film">Play our year</button><button data-a="wall">Wallpaper</button></div></div><p id="sync" role="status"></p><svg id="scene" role="img" aria-label="Two walkers on a trail from the Himalaya to a house by a lake"></svg><div id="spots"></div><section id="place" hidden tabindex="-1" aria-label="One place in our year"></section><div id="film" hidden><div id="fsay" aria-live="polite"></div><div class="row"><span id="fnum"></span><button class="out" data-a="fskip" data-v="-1">Back</button><button class="out" data-a="fskip" data-v="1">Next</button><button class="out" data-a="shut3">Close</button></div></div></header>
 <nav id="nav" hidden><div class="in"><a href="#today">Today</a><a href="#goals">Goals</a><a href="#pr" aria-label="Canadian PR">PR</a><a href="#year">Year</a><a href="#money">Money</a><a href="#work">Work</a><a href="#progress">Progress</a><button data-a="settings" aria-label="Settings"><span>Settings</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div></nav>
 <div id="msg" role="status">Loading your board…</div>
 
@@ -225,6 +230,7 @@ input,select{height:46px}.seg button{white-space:nowrap}
   <form id="gatef"><label>Board key<input id="gk" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="pri b">Open the board</button></form><p id="gm" role="alert" style="margin-top:12px;font-weight:600"></p></div></div></section>
 <main id="app" hidden>
 <div id="v-today">
+  <div class="band" id="vowband" hidden><div class="in"><div class="row sb"><h2>Say it out loud</h2><button class="out" data-a="words">New words</button></div><ul id="vows"></ul></div></div>
   <div class="band next"><div class="in"><div id="pin"></div><div class="row sb"><h2>Coming up</h2><button class="out" data-a="wed" id="wedbtn">Set the wedding date</button></div><ul id="next"></ul></div></div>
   <div class="band" id="prband"><div class="in"><div class="panel" id="prcard"></div></div></div>
   <div class="band"><div class="in">
@@ -575,7 +581,12 @@ const stepLi=(s,g)=>{const t=today(),n=s.at?gap(t,s.at):null,mark=s.kind==='date
   const when=s.at?`${nice(s.at,s.at.slice(0,4)!=='2027')}${!s.done&&!mark&&n<0?` <span class="late">Late by ${-n} day${n===-1?'':'s'}</span>`:''}`:Number.isInteger(s.rel)?'After you pick the wedding date':'Any time';
   return`<li>${mark?'<span class="dia" role="img" aria-label="Key date"></span>':`<button class="${ok3(s.who)} ${s.done?'on':''}" data-a="step" data-v="${esc(s.id)}" aria-pressed="${!!s.done}" aria-label="Done: ${esc(s.text)}"><span class="box"></span></button>`}<div><p class="t">${esc(s.text)}</p><p class="s">${when} · ${who(s.who)}${g?' · '+esc((GOALS.find(x=>x[0]===s.goal)||['','Other'])[1]):''}${s.done&&isDate(s.doneOn)?' · done '+nice(s.doneOn):''}</p>${s.note?`<p class="s">${esc(s.note)}</p>`:''}</div><button data-a="edit" data-v="${esc(s.id)}" aria-label="Edit: ${esc(s.text)}">Edit</button></li>`};
 
-const vToday=()=>{const t=today(),st=list().filter(s=>!s.done&&s.at),w=wedding();
+/* words to read: the next set each time the board is opened, or comes back after two minutes away. A line kept as a pair is [said by its owner, said by the other one] */
+const SAY={get:()=>{try{return+localStorage.getItem('board.say')||0}catch{return 0}},n:0,shown:'',away:0,next(){this.n=(this.n||this.get())+1;try{localStorage.setItem('board.say',this.n)}catch{}}};SAY.next();
+const vows=()=>{const m=M.config.manifest,L=m?.goals||{},own={job:'g',ujob:'u'},x=GOALS.filter(g=>L[g[0]]?.length).map(g=>{const a=L[g[0]],v=a[SAY.n%a.length];return[M.config.board?.goals?.[g[0]]?.[0]||g[1],Array.isArray(v)?v[S.who===own[g[0]]?0:1]:v]}),o=m?.open||[],k=JSON.stringify(x);
+  $('say').textContent=o.length?o[SAY.n%o.length]:'';$('vowband').hidden=!x.length;if(k!==SAY.shown){SAY.shown=k;$('vows').innerHTML=x.map((v,i)=>`<li style="--i:${i}"><span>${esc(v[0])}</span><p>${esc(v[1])}</p></li>`).join('')}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)SAY.away=Date.now();else if(SAY.away&&Date.now()-SAY.away>12e4){SAY.next();vows()}});
+const vToday=()=>{vows();const t=today(),st=list().filter(s=>!s.done&&s.at),w=wedding();
   const pins=list().filter(s=>s.pin&&s.at&&gap(t,s.at)>=0);
   $('pin').innerHTML=pins.map(s=>{const n=gap(t,s.at);return`<div class="pin"><strong>${n}</strong><div><h3>${n===1?'day':'days'} until ${esc(s.pin)}</h3><p>${WD[D(s.at).getDay()]} ${D(s.at).getDate()} ${MN[D(s.at).getMonth()]} ${s.at.slice(0,4)}. ${esc(s.note)}</p></div></div>`}).join('');
   const near=st.filter(s=>s.kind!=='date'&&(gap(t,s.at)<=21)).sort((a,b)=>!!b.key-!!a.key||(a.at<b.at?-1:a.at>b.at?1:0)).slice(0,3),big=st.filter(s=>(s.key||s.kind==='date')&&!s.pin&&gap(t,s.at)>=0&&!near.some(x=>x.id===s.id)).slice(0,6-near.length);
@@ -767,6 +778,7 @@ const wsay=()=>{const x=wval(),d=isDate(x.start)&&isDate(x.end)?gap(x.start,x.en
 const save=async(name,text)=>{if(window.claude){const d=await window.claude.use?.('downloads');if(!d)return toast('Downloads are not available in this view.');try{await d.save({filename:name,data:text})}catch(e){if(e?.code!=='declined')toast('The file could not be saved here.')}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
 const A={
+  words:()=>{SAY.next();vows()},
   doc:v=>{const o=M.docs[v],r=ROAD.find(s=>s[0]===v),d=DOCS.find(d=>dkey(d)===v),t=r?r[1]:d?d[4]:'';put('docs',v,o?.done?null:{done:true,on:today()});if(!o?.done){const[a,b]=papers();toast(r?'Reached: '+t:`Ready: ${t}. ${a} of ${b} papers.`,()=>put('docs',v,o||null))}},
   plist:v=>{S.pl=v;render()},prmain:()=>{const o=M.config.pr;put('config','pr',{...o,main:other[pm()]});toast('Main applicant: '+N[pm()],()=>put('config','pr',o||null))},
   paper:v=>{const i=v==='ita';$('ph').textContent=i?'Invitation to apply':'PR confirmed';$('pbody').innerHTML=`<span class="sheet" style="max-width:400px;margin-inline:auto">${i?itaPic():coprPic()}</span><p class="s">${i?'A drawing for this board, not a government document. The real one arrives as a message in the IRCC account.':'The official sample of a Confirmation of Permanent Residence. Source: Immigration, Refugees and Citizenship Canada.'}</p>`;open('d-paper')},
