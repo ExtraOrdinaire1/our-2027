@@ -529,6 +529,8 @@ on('budf','config',()=>{const o={...M.config.budget};for(const k of['limit','one
 on('rulef','config',()=>{const o={};for(const k of['p','f','year','years'])o[k]=num($('r-'+k).value);close();put('config','work',o);toast('Rule saved')});
 on('workf','work',()=>{const x=wval(),e=S.wedit,o=e&&M.work[e]||{},id=x.start+'_'+x.who;if(!isDate(x.start)||!isDate(x.end)||x.end<x.start){wsay();return false}if(id!==e&&M.work[id]){toast('There is already a pay period starting that day.');return false}
   const n={...o,...x};if(o.start&&(o.start!==x.start||o.end!==x.end))delete n.okd;close();if(e&&e!==id)put('work',e,null);put('work',id,n);const W=wsum(x.who);toast(x.hours==null?'Pay period saved':`${hrs(cnt(x))} hours counted. ${hrs(W.left)} to go.`)});
+/* a pay period is always 14 days: choosing the first day sets the last one */
+$('w-start').addEventListener('change',()=>{const s=$('w-start').value;if(isDate(s))$('w-end').value=add(s,13)});
 for(const x of['input','change'])$('workf').addEventListener(x,()=>wsay());
 $('c-kg').addEventListener('input',()=>{const k=num($('c-kg').value);if(k>=30&&k<=250)$('c-protein').value=Math.round(k*1.6/5)*5});
 $('q').addEventListener('input',()=>vYear());
