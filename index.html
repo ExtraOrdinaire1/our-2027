@@ -182,9 +182,8 @@ nav svg{width:24px;height:24px;display:none;vertical-align:middle}
 .prtop{display:grid;grid-template-columns:190px 1fr;gap:clamp(18px,3vw,40px);align-items:center}.prtop .num{font-size:clamp(40px,6vw,60px)}
 #say{display:none}.hero.full #say:not(:empty){display:block;font:400 clamp(23px,2.7vw,34px)/1.15 "Yatra One",Mukta,serif;margin-top:8px}
 @media(max-width:699px){.hero.full #say:not(:empty)~#km{display:none}}
-#vows{list-style:none;margin:clamp(18px,3vw,30px) 0 0;padding:0;display:grid;gap:clamp(16px,2vw,22px)}#vows li{display:grid;grid-template-columns:150px 1fr;gap:2px 24px;align-items:baseline}#vows span{font-weight:600;font-size:16px;color:var(--soft)}#vows p{font:400 clamp(25px,3vw,36px)/1.16 "Yatra One",Mukta,serif;text-wrap:balance}
-@media(max-width:699px){#vows li{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:no-preference){#vows li{animation:vow .5s calc(var(--i)*70ms) backwards}@keyframes vow{from{opacity:0;transform:translateY(8px)}}}
+#vow{margin-top:clamp(14px,2vw,22px);font:400 clamp(23px,2.6vw,33px)/1.42 "Yatra One",Mukta,serif;text-wrap:pretty}
+@media(prefers-reduced-motion:no-preference){#vow span{animation:vow .6s calc(var(--i)*110ms) backwards}@keyframes vow{from{opacity:0}}}
 #prband{padding-bottom:0}#prband .panel{margin:0;display:grid;grid-template-columns:130px 1fr auto;gap:20px clamp(18px,3vw,36px);align-items:center}#prband ul{margin:8px 0 14px;padding:0;list-style:none}#prband li{padding:3px 0 3px 20px;position:relative;line-height:1.35}#prband li:before{content:"";position:absolute;left:0;top:10px;width:10px;height:10px;border:2px solid var(--maple);border-radius:3px}
 .papers2{display:flex;gap:16px}.papers2 button{padding:0;border-radius:6px;min-height:0;width:112px;text-align:center;font-size:14.5px;line-height:1.3}.papers2 button:first-child .sheet{transform:rotate(-2.5deg)}.papers2 button:last-child .sheet{transform:rotate(2deg)}
 .sheet{display:block;width:100%;aspect-ratio:311/513;background:#fff;color:#2b0d1c;border-radius:6px;box-shadow:0 4px 18px #0003;overflow:hidden;margin-bottom:9px}.sheet img,.sheet svg{display:block;width:100%;height:100%}.sheet p{padding:14px;font-size:14px;line-height:1.35}
@@ -230,7 +229,7 @@ input,select{height:46px}.seg button{white-space:nowrap}
   <form id="gatef"><label>Board key<input id="gk" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="pri b">Open the board</button></form><p id="gm" role="alert" style="margin-top:12px;font-weight:600"></p></div></div></section>
 <main id="app" hidden>
 <div id="v-today">
-  <div class="band" id="vowband" hidden><div class="in"><div class="row sb"><h2>Say it out loud</h2><button class="out" data-a="words">New words</button></div><ul id="vows"></ul></div></div>
+  <div class="band" id="vowband" hidden><div class="in"><div class="row sb"><h2>Say it out loud</h2><button class="out" data-a="words">New words</button></div><p id="vow"></p></div></div>
   <div class="band next"><div class="in"><div id="pin"></div><div class="row sb"><h2>Coming up</h2><button class="out" data-a="wed" id="wedbtn">Set the wedding date</button></div><ul id="next"></ul></div></div>
   <div class="band" id="prband"><div class="in"><div class="panel" id="prcard"></div></div></div>
   <div class="band"><div class="in">
@@ -329,7 +328,7 @@ fit:'<path d="M0 115l58-86 30 40 26-54 86 100z" fill="#7c4f86"/><path d="M114 15
 home:'<path d="M0 92h200v23H0z" fill="#7c1d3f"/><path d="M52 50h96v52H52z" fill="#ffe0b8"/><path d="M100 50h48v52h-48z" fill="#f2bd85"/><path d="M40 54l60-42 60 42z" fill="#e0473f"/><path d="M100 12l60 42h-60z" fill="#a92b33"/><g><circle cx="86" cy="68" r="8" fill="#6b3a24"/><path d="M72 102c0-34 28-34 28 0z" fill="#0a6fb8"/><circle cx="114" cy="70" r="8" fill="#6b3a24"/><path d="M100 102c0-32 28-32 28 0z" fill="#c2185b"/></g>'};
 const GOALS=[['wed','Wedding','','#a3154b'],['pr','Residency','','#0b5c86'],['job','Job','','#1b3f63'],['ujob','Next job','','#8b2a52'],['food','Protein','','#9c4a12'],['fit','Fitness','','#3d1c46'],['home','Family','','#5a1230']];
 
-const M={steps:{},days:{},weights:{},wins:{},habits:{},config:{},cheers:{},pauses:{},money:{},months:{},work:{},docs:{}},ready={},busy={},pend={};
+const M={steps:{},days:{},weights:{},wins:{},habits:{},config:{},cheers:{},pauses:{},money:{},months:{},work:{},docs:{},words:{}},ready={},busy={},pend={};
 const S={view:'today',who:null,day:today(),goal:'wed',fw:'all',edit:null,setw:'g',dlg:null,mon:'2027-01',kind:'buy',medit:null,ww:'u',wedit:null};
 try{const w=localStorage.getItem('who');if(w==='g'||w==='u')S.who=w}catch{}
 let db=null,undo=null,tt=0;
@@ -581,10 +580,16 @@ const stepLi=(s,g)=>{const t=today(),n=s.at?gap(t,s.at):null,mark=s.kind==='date
   const when=s.at?`${nice(s.at,s.at.slice(0,4)!=='2027')}${!s.done&&!mark&&n<0?` <span class="late">Late by ${-n} day${n===-1?'':'s'}</span>`:''}`:Number.isInteger(s.rel)?'After you pick the wedding date':'Any time';
   return`<li>${mark?'<span class="dia" role="img" aria-label="Key date"></span>':`<button class="${ok3(s.who)} ${s.done?'on':''}" data-a="step" data-v="${esc(s.id)}" aria-pressed="${!!s.done}" aria-label="Done: ${esc(s.text)}"><span class="box"></span></button>`}<div><p class="t">${esc(s.text)}</p><p class="s">${when} · ${who(s.who)}${g?' · '+esc((GOALS.find(x=>x[0]===s.goal)||['','Other'])[1]):''}${s.done&&isDate(s.doneOn)?' · done '+nice(s.doneOn):''}</p>${s.note?`<p class="s">${esc(s.note)}</p>`:''}</div><button data-a="edit" data-v="${esc(s.id)}" aria-label="Edit: ${esc(s.text)}">Edit</button></li>`};
 
-/* words to read: the next set each time the board is opened, or comes back after two minutes away. A line kept as a pair is [said by its owner, said by the other one] */
-const SAY={get:()=>{try{return+localStorage.getItem('board.say')||0}catch{return 0}},n:0,shown:'',away:0,next(){this.n=(this.n||this.get())+1;try{localStorage.setItem('board.say',this.n)}catch{}}};SAY.next();
-const vows=()=>{const m=M.config.manifest,L=m?.goals||{},own={job:'g',ujob:'u'},x=GOALS.filter(g=>L[g[0]]?.length).map(g=>{const a=L[g[0]],v=a[SAY.n%a.length];return[M.config.board?.goals?.[g[0]]?.[0]||g[1],Array.isArray(v)?v[S.who===own[g[0]]?0:1]:v]}),o=m?.open||[],k=JSON.stringify(x);
-  $('say').textContent=o.length?o[SAY.n%o.length]:'';$('vowband').hidden=!x.length;if(k!==SAY.shown){SAY.shown=k;$('vows').innerHTML=x.map((v,i)=>`<li style="--i:${i}"><span>${esc(v[0])}</span><p>${esc(v[1])}</p></li>`).join('')}};
+/* words to read: one new paragraph each time the board is opened, or comes back after two minutes away. It takes one line from every topic and mixes their order.
+   Each topic is dealt like a shuffled deck, different on every phone, and each half of a deck is reshuffled on its own, so a line stays away for at least half of its topic */
+const SAY={n:0,seed:0,shown:'',away:0,next(){try{const g=k=>+localStorage.getItem('board.'+k)||0,p=(k,v)=>localStorage.setItem('board.'+k,v);this.seed=g('seed');if(!this.seed)p('seed',this.seed=1+Math.floor(Math.random()*1e9));this.n=g('say')+1;p('say',this.n)}catch{this.seed=this.seed||1+Math.floor(Math.random()*1e9);this.n++}}};SAY.next();
+const mix=(n,s)=>{const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const deal=(L,t)=>{const n=L.length,h=n+1>>1,k=Math.floor(SAY.n/n),i=SAY.n%n,s=SAY.seed+t*7919,z=s+(k+1)*104729;return L[mix(n,s)[i<h?mix(h,z)[i]:h+mix(n-h,z+1)[i-h]]]};
+const vows=()=>{const W=M.words,x=['love','money','health','job','pr','home'].filter(k=>W[k]?.length).map((k,i)=>deal(W[k],i)),one=s=>s.split(/[ ,.]/)[0];let best=x,low=99;
+  /* of a few random orders, keep the one where neighbours start with different words */
+  for(let i=0;i<12&&low;i++){const y=mix(x.length,SAY.seed+SAY.n*31+i*977).map(j=>x[j]),c=y.filter((s,j)=>j&&one(s)===one(y[j-1])).length;if(c<low){low=c;best=y}}
+  const v=W.close?.length&&x.length?[...best,deal(W.close,7)]:best,k=v.join(' ');$('say').textContent=W.open?.length?deal(W.open,8):'';$('vowband').hidden=!v.length;
+  if(k!==SAY.shown){SAY.shown=k;$('vow').innerHTML=v.map((s,i)=>`<span style="--i:${i}">${esc(s)}</span>`).join(' ')}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)SAY.away=Date.now();else if(SAY.away&&Date.now()-SAY.away>12e4){SAY.next();vows()}});
 const vToday=()=>{vows();const t=today(),st=list().filter(s=>!s.done&&s.at),w=wedding();
   const pins=list().filter(s=>s.pin&&s.at&&gap(t,s.at)>=0);
